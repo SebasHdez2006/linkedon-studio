@@ -48,6 +48,8 @@ Este documento evita producir decenas de archivos sin valor para la entrega. Agr
 - Equipos, pagos, analítica avanzada y moderación humana.
 - Entornos de producción separados.
 
+El resultado descargable es una propuesta editorial en texto/JSON. El MVP **todavía no renderiza una imagen final ni un MP4**.
+
 ## 3. Requisitos y criterios de aceptación
 
 | ID | Requisito | Aceptación |
@@ -86,6 +88,16 @@ La tabla `public.creations` contiene `user_id`, `brief`, `format`, `status`, met
 
 **Estados:** `uploaded → generating → ready`; cualquier fallo termina en `error` con `error_message`.
 
+## 5.1 Configuración reproducible
+
+1. Copiar `.env.example` como `.env.local`.
+2. Definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` para el cliente. Repetir como `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` en el entorno de servidor; añadir allí `OPENAI_API_KEY` y `OPENAI_TEXT_MODEL=gpt-4o-mini`.
+3. En Supabase `linkedon-dev`, abrir **SQL Editor**, crear una consulta, pegar el contenido completo de `supabase/migrations/20261211000000_linkedon_mvp.sql` y pulsar **Run**.
+4. Confirmar `public.creations` y RLS en Table Editor, y verificar que `source-media` y `generated-content` estén creados como buckets privados.
+5. Configurar las mismas seis variables en Vercel. `OPENAI_API_KEY` solo debe existir como variable del servidor; nunca debe llevar el prefijo `VITE_` ni aparecer en archivos versionados.
+
+No se necesita la contraseña de PostgreSQL para el flujo normal de la app ni para ejecutar esta migración en SQL Editor.
+
 ## 6. Seguridad, privacidad y configuración
 
 - `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` son valores públicos.
@@ -107,6 +119,15 @@ La tabla `public.creations` contiene `user_id`, `brief`, `format`, `status`, met
 7. Verificar en Supabase que existe una fila y un objeto en el bucket correcto.
 8. Intentar acceder sin sesión: la app debe volver a Auth.
 9. Revisar que no se exponen secretos en el código fuente.
+
+## 7.1 Demo de 60 segundos
+
+1. Iniciar sesión y escribir: “Quiero contar cómo redujimos el tiempo de onboarding sin perder el toque humano”.
+2. Elegir publicación visual y generar primero sin archivo.
+3. Mostrar la creación en el historial, revisar su propuesta y descargar el `.txt`.
+4. Explicar que el formato de video corto entrega un guion de 20–30 segundos; si queda tiempo, repetir con una imagen pequeña.
+
+El submit de Builder Day solo se realiza después de recibir confirmación explícita de la persona responsable.
 
 ## 8. Operación y reversión
 

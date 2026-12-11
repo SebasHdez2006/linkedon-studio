@@ -82,13 +82,18 @@ function AuthPanel() {
     setBusy(true);
     setMessage(null);
 
-    const result = mode === "login"
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password });
+    try {
+      const result = mode === "login"
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password });
 
-    if (result.error) setMessage(result.error.message);
-    else if (mode === "signup") setMessage("Revisa tu correo para confirmar la cuenta.");
-    setBusy(false);
+      if (result.error) setMessage(result.error.message);
+      else if (mode === "signup") setMessage("Revisa tu correo para confirmar la cuenta.");
+    } catch {
+      setMessage("No pudimos conectar con Supabase. Inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (

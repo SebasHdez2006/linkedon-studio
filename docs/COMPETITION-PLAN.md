@@ -14,6 +14,8 @@ Presentar una app pública que se entienda en 10 segundos y demuestre una funci�
 - **Mínimo técnico:** Database + Auth + Storage implementados de verdad.
 - **Submit:** una sola oportunidad en `supabase.com/builderday`.
 
+**Regla de entrega:** no completar el submit hasta que la persona responsable dé confirmación explícita. Preparar y probar la app no implica permiso para enviar.
+
 ## Qué debe estar funcional antes de enviar
 
 ### P0 — imprescindible
@@ -40,7 +42,7 @@ Presentar una app pública que se entienda en 10 segundos y demuestre una funci�
 
 ### Minuto 30–25 — infraestructura
 
-1. En Supabase `linkedon-dev`, ejecutar `supabase/migrations/20261211000000_linkedon_mvp.sql`.
+1. En Supabase `linkedon-dev`, abre **SQL Editor**, crea una consulta, pega todo `supabase/migrations/20261211000000_linkedon_mvp.sql` y pulsa **Run**. Después confirma `public.creations` en Table Editor, RLS activado y los dos buckets privados en Storage.
 2. Confirmar que existen `source-media` y `generated-content`, ambos privados.
 3. Crear `.env.local` a partir de `.env.example`; no pegar secretos en Git.
 4. En Vercel, crear o abrir el proyecto `linkedon-studio` dentro del equipo `lighthouse-3819`.
@@ -74,7 +76,7 @@ Presentar una app pública que se entienda en 10 segundos y demuestre una funci�
 1. Entrar a `supabase.com/builderday` con la cuenta correcta.
 2. Completar los tres datos solicitados.
 3. Revisar la URL una vez en incógnito.
-4. Enviar una sola vez antes del minuto final.
+4. Detenerse y pedir confirmación explícita antes del botón de envío. Enviar una sola vez únicamente después de recibirla.
 
 ## Guion de demo de 60 segundos
 
@@ -90,6 +92,7 @@ Presentar una app pública que se entienda en 10 segundos y demuestre una funci�
 |---|---|
 | OpenAI no responde | Demo de la interfaz y explicar que la propuesta se genera en `/api/generate`; no inventar que está lista. |
 | Confirmación de correo bloquea | Usar cuenta confirmada de demo o ajustar temporalmente Auth en desarrollo. |
+| No hay clave OpenAI activa disponible | Crear/rotar una clave desde OpenAI y añadirla como `OPENAI_API_KEY` en Vercel; nunca usar la clave anterior ni pegarla en GitHub. |
 | La subida falla | Ejecutar la ruta sin archivo; la carga de medios es un acelerador, no el único camino. |
 | Vercel falla | Revisar variables, logs de función y que `api/generate.ts` exista; no reescribir el stack. |
 | Submit incorrecto | Detenerse, revisar los tres datos y enviar solo cuando la URL esté pública. |

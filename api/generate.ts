@@ -9,7 +9,8 @@ const json = (res: ResponseLike, status: number, value: unknown) => res.status(s
 export default async function handler(req: RequestLike, res: ResponseLike) {
   if (req.method !== "POST") return json(res, 405, { error: "Método no permitido." });
 
-  const authorization = req.headers.authorization;
+  const authorizationHeader = req.headers.authorization;
+  const authorization = Array.isArray(authorizationHeader) ? authorizationHeader[0] : authorizationHeader;
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const openAiKey = process.env.OPENAI_API_KEY;

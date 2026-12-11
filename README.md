@@ -1,35 +1,67 @@
 # LinkedOn Studio
 
-LinkedOn convierte fotos, clips e ideas en propuestas de contenido para LinkedIn. Este repositorio contiene el primer MVP: Auth con Supabase, carga directa de medios, selección de formato, generación de copy/guion con OpenAI y descarga de la propuesta.
+LinkedOn ayuda a profesionales que tienen una idea, foto o clip y poco tiempo para convertirlo en una publicación clara para LinkedIn. Escribe un brief, elige el formato y recibe una propuesta editorial que puedes revisar y descargar.
 
-## Puesta en marcha
+## Cómo usarlo
 
-1. Crea `.env.local` a partir de `.env.example`.
-2. Completa las variables públicas de Supabase en `VITE_*`.
-3. Repite las variables de Supabase en sus equivalentes de servidor y añade `OPENAI_API_KEY`.
-4. Ejecuta la migración `supabase/migrations/20261211000000_linkedon_mvp.sql` en el proyecto `linkedon-dev`.
-5. Instala dependencias y arranca la app:
+1. Crea una cuenta o inicia sesión.
+2. Escribe qué quieres comunicar; adjuntar un archivo es opcional.
+3. Elige **Publicación visual** o **Video corto**.
+4. Crea la propuesta, revísala en el historial y descárgala como `.txt`.
+
+## Supabase que usa el MVP
+
+- **Auth:** registro, inicio y cierre de sesión.
+- **Database:** `public.creations` conserva el brief, formato, estado y resultado; RLS limita las filas a su propietario.
+- **Storage:** `source-media` almacena medios fuente y `generated-content` el JSON generado. Ambos buckets son privados y sus políticas aíslan objetos por usuario.
+
+La generación ocurre en la función de Vercel `/api/generate`, que valida la sesión, llama a OpenAI en el servidor y guarda el resultado en Storage y Database.
+
+## Ejecutar localmente
+
+Necesitas Node.js y npm. Copia `.env.example` a `.env.local` y completa las variables:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Para probar la función `/api/generate` localmente usa `vercel dev` con las mismas variables. Vercel detecta automáticamente `api/generate.ts` al desplegar.
+Para probar `/api/generate` localmente, usa `vercel dev` y configura también las variables de servidor. No subas `.env.local` al repositorio.
 
-## Competencia: entrega en una sola oportunidad
+### Aplicar la migración
 
-La guía operativa de los últimos 30 minutos está en [docs/COMPETITION-PLAN.md](docs/COMPETITION-PLAN.md). El paquete de documentación y su matriz de cobertura están en [docs/PROJECT-DOCUMENTATION-PLAN.md](docs/PROJECT-DOCUMENTATION-PLAN.md).
+1. Abre el proyecto `linkedon-dev` en Supabase y entra a **SQL Editor**.
+2. Crea una consulta nueva, pega el contenido completo de `supabase/migrations/20261211000000_linkedon_mvp.sql` y pulsa **Run**.
+3. En **Table Editor**, confirma `public.creations` y que RLS esté activado.
+4. En **Storage**, confirma que existan `source-media` y `generated-content` con acceso privado.
 
-La demo usa tres capacidades reales de Supabase: Database para `creations`, Auth para las cuentas y Storage para `source-media`/`generated-content`. Eso supera el requisito mínimo de dos capacidades.
+La migración puede ejecutarse de nuevo: crea las tablas y buckets si faltan y vuelve a aplicar sus políticas.
 
-## Seguridad
+### Variables de entorno
 
-- No pongas `OPENAI_API_KEY` ni claves secretas de Supabase en variables `VITE_*`.
-- Los buckets son privados y los objetos se guardan dentro de una carpeta por usuario.
-- Los clips de más de 6 MB usan cargas reanudables TUS; los archivos pequeños usan el cliente de Storage.
-- La tabla `creations` y Storage tienen RLS/policies por usuario.
+En `.env.local` y en Vercel configura:
 
-## Alcance del MVP
+| Variable | Uso |
+|---|---|
+| `VITE_SUPABASE_URL` | URL del proyecto; pública. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Clave publicable para el cliente; pública. |
+| `SUPABASE_URL` | URL para la función del servidor. |
+| `SUPABASE_PUBLISHABLE_KEY` | Clave publicable para la función del servidor. |
+| `OPENAI_API_KEY` | Clave nueva y activa; solo servidor, nunca `VITE_*`. |
+| `OPENAI_TEXT_MODEL` | Modelo de texto; por defecto `gpt-4o-mini`. |
 
-El primer corte genera una propuesta editorial descargable: una composición/concepto para publicación visual o un guion para video corto. El render final de imágenes y video es una etapa posterior que puede incorporar un pipeline audiovisual dedicado.
+No guardes claves secretas de Supabase, contraseñas ni claves de OpenAI en GitHub. Si una clave fue expuesta, revócala y crea otra antes de usarla.
+
+## Alcance y límites
+
+El MVP guarda el historial, recibe archivos y genera una propuesta editorial descargable: concepto, titular, caption, CTA y hashtags para publicación visual, o un guion corto para video. **Todavía no renderiza una imagen final ni un archivo MP4**, y tampoco publica directamente en LinkedIn.
+
+## Demo de 60 segundos
+
+1. Regístrate o inicia sesión y escribe: “Quiero contar cómo redujimos el tiempo de onboarding sin perder el toque humano”.
+2. Elige **Publicación visual** y crea la propuesta sin adjuntar un archivo.
+3. Muestra que se guardó en el historial y revisa el concepto, titular, caption, CTA y hashtags.
+4. Descarga el `.txt`; comenta que también puedes elegir video corto para recibir un guion de 20–30 segundos.
+5. Si hay tiempo, repite con una imagen pequeña para mostrar Storage.
+
+El submit de Builder Day es de una sola oportunidad: debe esperar confirmación explícita de la persona responsable.

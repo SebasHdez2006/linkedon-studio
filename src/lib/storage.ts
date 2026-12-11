@@ -1,5 +1,5 @@
 import * as tus from "tus-js-client";
-import { supabase, getStorageHost } from "./supabase";
+import { supabase, supabasePublishableKey, getStorageHost } from "./supabase";
 
 const SOURCE_BUCKET = "source-media";
 
@@ -46,7 +46,7 @@ export async function uploadSource(
       retryDelays: [0, 1000, 3000, 5000],
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        apikey: accessToken,
+        apikey: supabasePublishableKey,
       },
       uploadDataDuringCreation: true,
       removeFingerprintOnSuccess: true,
